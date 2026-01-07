@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+    <style>
+        /* --- General page styling --- */
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #a6c0fe, #f68084);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* --- Form container --- */
+        .register-container {
+            background-color: white;
+            padding: 40px 35px;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            width: 420px;
+        }
+
+        /* --- Header --- */
+        .register-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        /* --- Input fields --- */
+        .register-container label {
+            font-weight: bold;
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .register-container input,
+        .register-container textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .register-container input[type="file"] {
+            padding: 8px;
+            border: 1px dashed #aaa;
+            background-color: #fafafa;
+        }
+
+        .register-container input:focus,
+        .register-container textarea:focus {
+            border-color: #6a11cb;
+            outline: none;
+            box-shadow: 0 0 5px rgba(106,17,203,0.3);
+        }
+
+        /* --- Submit button --- */
+        .register-container button {
+            width: 100%;
+            padding: 12px;
+            background-color: #6a11cb;
+            color: white;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .register-container button:hover {
+            background-color: #2575fc;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 480px) {
+            .register-container {
+                width: 90%;
+                padding: 25px;
+            }
+        }
+
+        /* --- Image preview --- */
+        #preview {
+            display: block;
+            margin: 10px auto;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-container">
+        <h2>User Registration</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="fullname" placeholder="Enter your full name" required>
+
+            <label for="email">Email ID</label>
+            <input type="email" id="email" name="emailid" placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter password" required>
+
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirmpassword" placeholder="Re-enter password" required>
+
+            <label for="contact">Contact Number</label>
+            <input type="tel" id="contact" name="contact" placeholder="Enter contact number" required>
+
+            <label for="address">Address</label>
+            <textarea id="address" name="address" placeholder="Enter your address" rows="3" required></textarea>
+
+            <label for="profile_image">Upload Profile Image</label>
+            <input type="file" id="profile_image" name="image" accept="image/*" onchange="previewImage(event)">
+            <img id="preview" src="#" alt="Image Preview" style="display:none;">
+
+
+            
+
+            <button type="submit">Register</button>
+        </form>
+    </div>
+
+    <script>
+        // --- Image preview functionality ---
+        function previewImage(event) {
+            const input = event.target;
+            const preview = document.getElementById('preview');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+
+</body>
+</html>

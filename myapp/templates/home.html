@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registered Users</title>
+<style>
+  body {
+    font-family: "Poppins", Arial, sans-serif;
+    background: linear-gradient(135deg, #f0f5ff, #e8eeff);
+    margin: 0;
+    padding: 40px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid #f1f1f1;
+  }
+
+  th {
+    background-color: #4c6ef5;
+    color: white;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+
+  tr:hover {
+    background-color: #f9f9ff;
+  }
+
+  td img {
+    width: 70px;
+    height: 70px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid #e0e7ff;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 8px 14px;
+    font-size: 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #fff;
+    transition: 0.3s;
+  }
+
+  .btn-edit {
+    background-color: #007bff;
+  }
+  .btn-edit:hover {
+    background-color: #0056b3;
+  }
+
+  .btn-delete {
+    background-color: #dc3545;
+  }
+  .btn-delete:hover {
+    background-color: #b02a37;
+  }
+
+  /* --- Modal Popup --- */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+  }
+
+  .modal-content {
+    background-color: #fff;
+    margin: 8% auto;
+    padding: 25px 30px;
+    border-radius: 12px;
+    width: 400px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  }
+
+  .modal-content h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+  }
+
+  .modal-content label {
+    font-weight: bold;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .modal-content input,
+  .modal-content textarea {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+
+  .modal-content button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background-color: #4c6ef5;
+    color: white;
+    font-size: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .close {
+    float: right;
+    font-size: 22px;
+    cursor: pointer;
+    color: #aaa;
+  }
+  .close:hover {
+    color: #000;
+  }
+
+</style>
+</head>
+<body>
+
+<h1>Registered Users</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Full Name</th>
+      <th>Email ID</th>
+      <th>Password</th>
+      <th>Confirm Password</th>
+      <th>Contact Number</th>
+      <th>Address</th>
+      <th>Profile Image</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in register %}
+    <tr>
+      <td data-label="Full Name">{{ i.fullname }}</td>
+      <td data-label="Email ID">{{ i.emailid }}</td>
+      <td data-label="Password">{{ i.password }}</td>
+      <td data-label="Confirm Password">{{ i.confirmpassword }}</td>
+      <td data-label="Contact Number">{{ i.contact }}</td>
+      <td data-label="Address">{{ i.address }}</td>
+      <td data-label="Profile Image"><img src="{{ i.image.url }}" alt="Profile"></td>
+      <td data-label="Action">
+        <button class="btn btn-edit" onclick="openEditModal('{{ i.id }}', '{{ i.fullname }}', '{{ i.emailid }}', '{{ i.password }}', '{{ i.confirmpassword }}', '{{ i.contact }}', '{{ i.address }}')">Edit</button>
+
+        <form method="post" action="{% url 'delete_user' i.id %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-delete">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<!-- 🔹 Edit Modal -->
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h2>Edit User</h2>
+    <form id="editForm" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" id="editId" name="id">
+
+      <label>Full Name</label>
+      <input type="text" id="editFullname" name="fullname" required>
+
+      <label>Email ID</label>
+      <input type="email" id="editEmail" name="emailid" required>
+
+      <label>Password</label>
+      <input type="password" id="editPassword" name="password" required>
+
+      <label>Confirm Password</label>
+      <input type="password" id="editConfirm" name="confirmpassword" required>
+
+      <label>Contact Number</label>
+      <input type="tel" id="editContact" name="contact" required>
+
+      <label>Address</label>
+      <textarea id="editAddress" name="address" rows="2"></textarea>
+
+      <button type="submit">Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Open modal and fill form
+  function openEditModal(id, fullname, email, password, confirmpassword, contact, address) {
+    document.getElementById("editModal").style.display = "block";
+    document.getElementById("editId").value = id;
+    document.getElementById("editFullname").value = fullname;
+    document.getElementById("editEmail").value = email;
+    document.getElementById("editPassword").value = password;
+    document.getElementById("editConfirm").value = confirmpassword;
+    document.getElementById("editContact").value = contact;
+    document.getElementById("editAddress").value = address;
+    document.getElementById("editForm").action = `/edit/${id}/`; // dynamically set form action
+  }
+
+  // Close modal
+  function closeModal() {
+    document.getElementById("editModal").style.display = "none";
+  }
+
+  // Close modal on outside click
+  window.onclick = function(event) {
+    const modal = document.getElementById("editModal");
+    if (event.target === modal) {
+      modal.style.display = "none";
+    }
+  }
+</script>
+
+</body>
+</html>
